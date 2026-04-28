@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>X Stats Collector</title>
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <main class="shell">
+      <header class="app-header">
+        <div>
+          <p class="eyebrow">Local X API utility</p>
+          <h1>X Stats Collector</h1>
+        </div>
+        <div class="status-pill" id="connectionStatus">Local only</div>
+      </header>
+
+      <section class="workspace" aria-label="Collector workspace">
+        <form class="control-panel" id="searchForm">
+          <div class="field">
+            <label for="bearerToken">X API bearer token</label>
+            <input
+              id="bearerToken"
+              name="bearerToken"
+              type="password"
+              autocomplete="off"
+              spellcheck="false"
+              placeholder="Paste token for this run, or leave blank if X_BEARER_TOKEN is set"
+            />
+          </div>
+
+          <div class="field">
+            <label for="usernames">X usernames</label>
+            <textarea
+              id="usernames"
+              name="usernames"
+              rows="7"
+              placeholder="@username_one&#10;@username_two&#10;@username_three"
+              required
+            ></textarea>
+          </div>
+
+          <div class="split">
+            <div class="field">
+              <label for="terms">Words to match</label>
+              <input id="terms" name="terms" type="text" placeholder="keyword, product name, campaign phrase" />
+            </div>
+            <div class="field">
+              <label for="mention">Mention to match</label>
+              <input id="mention" name="mention" type="text" placeholder="@account_to_match" />
+            </div>
+          </div>
+
+          <label class="checkbox-field">
+            <input id="timelineScan" name="timelineScan" type="checkbox" checked />
+            <span>Accurate timeline scan for long posts/articles</span>
+          </label>
+
+          <label class="checkbox-field">
+            <input id="includeQuoteSources" name="includeQuoteSources" type="checkbox" />
+            <span>Include quote tweets from source accounts (uses extra API requests)</span>
+          </label>
+
+          <div class="field">
+            <label for="quoteSourceAccounts">Also include quote tweets of posts from these accounts</label>
+            <textarea
+              id="quoteSourceAccounts"
+              name="quoteSourceAccounts"
+              rows="6"
+              placeholder="@source_account&#10;@another_source"
+              disabled
+            ></textarea>
+          </div>
+
+          <div class="split">
+            <div class="field">
+              <label for="startDate">Start date</label>
+              <input id="startDate" name="startDate" type="date" required />
+            </div>
+            <div class="field">
+              <label for="endDate">End date</label>
+              <input id="endDate" name="endDate" type="date" required />
+            </div>
+          </div>
+
+          <div class="split">
+            <div class="field">
+              <label for="endpoint">Search endpoint</label>
+              <select id="endpoint" name="endpoint">
+                <option value="recent" selected>Recent search</option>
+                <option value="all">Full archive</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="maxPagesPerQuery">Max pages per query</label>
+              <input id="maxPagesPerQuery" name="maxPagesPerQuery" type="number" min="1" max="10" value="1" />
+            </div>
+          </div>
+
+          <div class="split">
+            <label class="checkbox-field">
+              <input id="excludeRetweets" name="excludeRetweets" type="checkbox" checked />
+              <span>Exclude retweets</span>
+            </label>
+            <label class="checkbox-field">
+              <input id="excludeReplies" name="excludeReplies" type="checkbox" checked />
+              <span>Exclude replies/comments</span>
+            </label>
+          </div>
+
+          <button class="primary-button" id="searchButton" type="submit">Search posts</button>
+          <p class="endpoint-note" id="endpointNote">
+            Recent search works for roughly the last 7 days. Use Full archive for older date ranges if your X API plan supports it.
+          </p>
+          <p class="privacy-note">The bearer token is sent only to this local server and is not stored or exported.</p>
+        </form>
+
+        <section class="results-panel" aria-live="polite">
+          <div class="results-header">
+            <div>
+              <p class="eyebrow">Results</p>
+              <h2 id="resultTitle">No search yet</h2>
+            </div>
+            <button class="secondary-button" id="exportButton" type="button" disabled>Export CSV</button>
+          </div>
+
+          <div class="message" id="message">Enter usernames and a date window, then run a search.</div>
+
+          <div class="summary-grid" id="summaryGrid" hidden>
+            <div>
+              <span>Total matches</span>
+              <strong id="totalMatches">0</strong>
+            </div>
+            <div>
+              <span>Users scanned</span>
+              <strong id="usersScanned">0</strong>
+            </div>
+            <div>
+              <span>Endpoint</span>
+              <strong id="endpointUsed">recent</strong>
+            </div>
+            <div>
+              <span>API requests</span>
+              <strong id="apiRequests">0</strong>
+            </div>
+            <div>
+              <span>Remaining</span>
+              <strong id="rateRemaining">N/A</strong>
+            </div>
+          </div>
+
+          <div class="table-wrap" id="tableWrap" hidden>
+            <table>
+              <thead>
+                <tr>
+                  <th>Username</th>
+                  <th>Date</th>
+                  <th>Tweet text</th>
+                  <th>Views</th>
+                  <th>RT</th>
+                  <th>Bookmarks</th>
+                  <th>Likes</th>
+                  <th>Replies</th>
+                  <th>Quotes</th>
+                  <th>Quote source</th>
+                  <th>Quoted post</th>
+                  <th>Reason</th>
+                  <th>URL</th>
+                </tr>
+              </thead>
+              <tbody id="resultsBody"></tbody>
+            </table>
+          </div>
+        </section>
+      </section>
+    </main>
+
+    <script src="/app.js"></script>
+  </body>
+</html>
